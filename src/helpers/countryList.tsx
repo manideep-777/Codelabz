@@ -1,4 +1,14 @@
-const countryList = [
+/**
+ * Represents a single country entry with its name and ISO 3166-1 alpha-2 code.
+ */
+export interface Country {
+  /** Full English name of the country */
+  name: string;
+  /** ISO 3166-1 alpha-2 two-letter country code */
+  code: string;
+}
+
+const countryList: Country[] = [
   { name: "Afghanistan", code: "AF" },
   { name: "Åland Islands", code: "AX" },
   { name: "Albania", code: "AL" },
