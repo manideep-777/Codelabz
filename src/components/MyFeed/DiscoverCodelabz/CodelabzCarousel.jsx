@@ -123,7 +123,12 @@ const CodelabzCarousel = ({ sortBy }) => {
         <Swiper
           modules={[Navigation]}
           navigation={true}
-          slidesPerView={4}
+          slidesPerView={1}
+        breakpoints={{
+            600: { slidesPerView: 2 },
+            900: { slidesPerView: 3 },
+            1200: { slidesPerView: 4 }
+          }}  
           grabCursor={true}
           loop={true}
           spaceBetween={20}
