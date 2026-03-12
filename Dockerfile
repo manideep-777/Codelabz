@@ -1,19 +1,29 @@
-FROM node:14
+FROM node:18-alpine AS development
 
-# Set the working directory in the container
 WORKDIR /app
 
-# Copy package.json and package-lock.json to the container
-COPY package*.json ./
+COPY package.json package-lock.json ./
+# --legacy-peer-deps: required due to MUI v5 peer dependency conflicts
+RUN npm install --legacy-peer-deps
 
-# Install the project dependencies
-RUN npm install
-
-# Copy the entire project directory to the container
 COPY . .
 
-# Expose the desired port for the Node.js server
 EXPOSE 5173
+# --host 0.0.0.0: required for Docker port forwarding to host
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 
-# Run the Node.js server
-CMD [ "npm", "run", "dev", "--host" ]
+# --- production stage: build then serve with nginx ---
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm install --legacy-peer-deps
+COPY . .
+RUN npm run build
+
+FROM nginx:alpine AS production
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
